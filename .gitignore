@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+*.csv
+*.zip
+HCM_Page_Counts*.json
+.vscode/
+.DS_Store
