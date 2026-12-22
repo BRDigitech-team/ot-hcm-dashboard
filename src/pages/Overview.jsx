@@ -70,7 +70,7 @@ function BandTooltip({ active, payload }) {
 }
 
 export default function Overview() {
-  const emp = useWR('employees')
+  const emp = useWR('employees', { inputlabel1: '1', inputlabel2: '100000', inputlabel3: '-' })
   const trend = useWR('trend')
   const all = useWR('allDocTypes')
   const [mode, setMode] = useState('daily')
@@ -219,7 +219,10 @@ export default function Overview() {
           ) : (
             <div className="h-80 px-2 pb-4 pt-4">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={series} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
+                <AreaChart
+                  data={series}
+                  margin={{ top: 8, right: 16, left: -12, bottom: 0 }}
+                >
                   <defs>
                     <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.45} />
@@ -273,7 +276,10 @@ export default function Overview() {
           ) : (
             <div className="min-h-52 flex-1 px-2 pt-4">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={bands} margin={{ top: 8, right: 12, left: -20, bottom: 0 }}>
+                <BarChart
+                  data={bands}
+                  margin={{ top: 8, right: 12, left: -20, bottom: 0 }}
+                >
                   <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
                   <XAxis
                     dataKey="label"
@@ -302,8 +308,8 @@ export default function Overview() {
             <p className="mb-3 flex gap-2 rounded-xl bg-surface-2 px-3 py-2 text-[11px] leading-snug text-muted">
               <Info size={13} className="mt-px shrink-0" />
               <span>
-                This shows what was in each employee&apos;s file. If a document is missing, it was not in
-                the file.
+                This shows what was in each employee&apos;s paper file. If a document is missing here, it was not in
+                the file we received.
               </span>
             </p>
             <button

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { fetchWR } from './api'
 
-/* ---------- simple in-memory cache ---------- */
-// When you come back to a page, the last data shows instantly while fresh data loads
+
+
 const cache = new Map()
 
-/* ---------- global "is anything loading?" counter (for the spinner) ---------- */
+
 let activeRequests = 0
 const listeners = new Set()
 const notify = () => listeners.forEach((fn) => fn())
@@ -29,16 +29,16 @@ export function useIsFetching() {
   )
 }
 
-/* ---------- global refresh (the ↻ button) ---------- */
+
 const REFRESH_EVENT = 'hcm:refresh'
 
 export function refreshAll() {
   window.dispatchEvent(new Event(REFRESH_EVENT))
 }
 
-/* ---------- the hook ---------- */
-// const { data, loading, error, refetch } = useWR('totals')
-// const { data } = useWR('checklist', { inputlabel1: '4342' })
+
+
+
 export function useWR(name, params = {}) {
   const key = JSON.stringify([name, params])
   const keyRef = useRef(key)
@@ -61,7 +61,7 @@ export function useWR(name, params = {}) {
       .catch((error) => {
         if (keyRef.current === requestKey) setState((s) => ({ ...s, error, loading: false }))
       })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [key])
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export function useWR(name, params = {}) {
     setState({ data: cached, error: null, loading: cached === undefined })
     load()
 
-    // refetch when the user comes back to the tab
+
     const onVisible = () => {
       if (!document.hidden) load()
     }

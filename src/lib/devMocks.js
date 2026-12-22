@@ -1,5 +1,5 @@
-// Real prod structure (employee IDs, document types, exact page counts) from the page-count run on 20 Nov 2026.
-// Format: [employeeId, part, docType index, pages]
+
+
 const TYPES = [
   "Employee Contract",
   "Code of Conduct",
@@ -264,20 +264,20 @@ const ROWS = [
   ["200040", "E", 22, 14],
 ]
 
-// ⚠️ Used ONLY by `npm run dev` on your laptop. Not included in `npm run build`.
-// Built from real prod structure so the UI looks like the real thing on localhost.
-// Folder IDs, document IDs and archive dates are made up (not real OT IDs).
+
+
+
 
 const pad = (n) => String(n).padStart(2, '0')
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
-/* ---------- employees ---------- */
+
 const EMP_IDS = [...new Set(ROWS.map((r) => r[0]))]
 
-// Archive dates, set up to test the calendar:
-//  - quiet days with 1 employee, normal days with 2–3
-//  - 24 Nov (busy day, 10 employees): 2 new employees archived in full, plus a follow-up
-//    of Parts C, D and E for the first 8 employees, so the day agenda has to scroll
+
+
+
+
 const ARCHIVE_PLAN = [
   ['2026-10-05', [0]],
   ['2026-10-12', [1, 2]],
@@ -303,7 +303,7 @@ const EMPLOYEES = EMP_IDS.map((employeeId, i) => ({
 }))
 const EMP = new Map(EMPLOYEES.map((e) => [e.employeeId, e]))
 
-/* ---------- documents ---------- */
+
 const DOCUMENTS = ROWS.map(([employeeId, part, typeIndex, pages], i) => {
   const e = EMP.get(employeeId)
   const docType = TYPES[typeIndex]
@@ -322,15 +322,15 @@ const DOCUMENTS = ROWS.map(([employeeId, part, typeIndex, pages], i) => {
   }
 })
 
-/* ---------- WebReport mocks ---------- */
-// Made-up names (dev only) to test the Employee Name column; one employee has no name, like a file without the attribute
+
+
 const MOCK_NAMES = [
   'Ahmed Al-Qahtani', 'Faisal Al-Dossary', 'Nora Al-Shehri', 'Khalid Al-Otaibi', 'Sara Al-Harbi',
   'Omar Al-Ghamdi', 'Reem Al-Mutairi', 'Yousef Al-Zahrani', 'Hind Al-Subaie', 'Turki Al-Anazi',
   'Lama Al-Rashid', 'Majed Al-Shammari', 'Abdullah Al-Malki', 'Dana Al-Saud', '',
 ]
 
-// Same columns as the "HCM Employees Page JSON" WebReport on LR_HCM_EmployeeSummary
+
 function employeesPage(params) {
   const page = Math.max(1, Number(params.inputlabel1) || 1)
   const size = Math.min(100, Number(params.inputlabel2) || 15)
@@ -410,7 +410,7 @@ function allDocTypes() {
         docTypeFolderId: d.docTypeFolderId,
         docs: 1,
       })),
-      // a non-employee folder, to check it gets filtered out
+      
       { employeeId: '01 - HCM Employee Archiving Search Form', employeeFolderId: 1, part: '', docType: '', docTypeFolderId: 0, docs: 0 },
       null,
     ],
@@ -455,31 +455,8 @@ function trend() {
   }
 }
 
-// Same shape as HCM_Page_Counts.json published by the page-count script
-function pages() {
-  const documents = DOCUMENTS.map((d) => ({
-    docId: d.docId,
-    name: d.name,
-    employeeId: d.employeeId,
-    employeeFolderId: d.employeeFolderId,
-    part: d.part,
-    docType: d.docType,
-    modified: '',
-    pages: d.pages,
-  }))
-  return {
-    generatedAt: '2026-11-20T15:00:00+03:00',
-    totals: {
-      pages: documents.reduce((s, d) => s + d.pages, 0),
-      documents: documents.length,
-      employees: EMPLOYEES.length,
-    },
-    documents,
-    errors: [],
-  }
-}
 
-const mocks = { totals, employees, employeesPage, folderDetails, allDocTypes, calendar, trend, pages }
+const mocks = { totals, employees, employeesPage, folderDetails, allDocTypes, calendar, trend }
 
 export function getMock(name, params = {}) {
   const fn = mocks[name]

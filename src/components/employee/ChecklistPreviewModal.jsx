@@ -5,12 +5,12 @@ import { ErrorState } from '../ui/Card'
 import { useEmployeeChecklist } from './EmployeeChecklist'
 import { createChecklistDocx, saveBlob } from '../../lib/checklistDocx'
 
-// Page width of the preview (the form itself is US Letter, 612pt)
+
 const PREVIEW_WIDTH = '712pt'
-// Cell padding Word takes from the table style (108 twips = 5.4pt), not drawn by docx-preview
+
 const CELL_PADDING = '5.4pt'
 
-// employee = { employeeId, folderId, name? } – the name is written into the Word checklist when we have it
+
 export default function ChecklistPreviewModal({ employee, onClose }) {
   return (
     <Modal
@@ -59,7 +59,6 @@ function PreviewBody({ employee }) {
           ignoreLastRenderedPageBreak: true,
         })
 
-        // wider page and the table-style cell padding, so the preview isn't cramped
         containerRef.current.querySelectorAll('section.docx').forEach((s) => {
           s.style.width = PREVIEW_WIDTH
         })
@@ -113,7 +112,6 @@ function PreviewBody({ employee }) {
         {renderError ? (
           <ErrorState message="The checklist preview could not be displayed. You can still download it." />
         ) : (
-          // images (the logo) are hidden in the preview
           <div ref={containerRef} className="[&_img]:hidden" />
         )}
       </div>

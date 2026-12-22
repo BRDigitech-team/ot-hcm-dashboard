@@ -3,7 +3,6 @@ import {
   Users,
   CalendarDays,
   FileWarning,
-  Files,
   Archive,
   PanelLeftClose,
   PanelLeftOpen,
@@ -17,9 +16,7 @@ export const NAV = [
   { key: 'employees', label: 'Employees', icon: Users },
   { key: 'calendar', label: 'Calendar', icon: CalendarDays },
   { key: 'missing', label: 'Missing Docs', icon: FileWarning },
-  { key: 'pages', label: 'Pages', icon: Files },
 ]
-
 export default function Sidebar({ active, collapsed, onToggleCollapse, theme, onToggleTheme }) {
   return (
     <aside
@@ -41,7 +38,7 @@ export default function Sidebar({ active, collapsed, onToggleCollapse, theme, on
             {!collapsed && (
               <div className="leading-tight">
                 <div className="text-sm font-semibold">HCM Archive</div>
-                <div className="text-[11px] text-muted">DACO · Digitization</div>
+                <div className="text-[11px] text-muted">Digitization</div>
               </div>
             )}
           </div>

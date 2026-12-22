@@ -6,7 +6,6 @@ import Employees from './pages/Employees'
 import EmployeeDetail from './pages/EmployeeDetail'
 import Calendar from './pages/Calendar'
 import MissingDocs from './pages/MissingDocs'
-import Pages from './pages/Pages'
 import { useHashRoute } from './lib/useHashRoute'
 import { useTheme } from './lib/theme'
 
@@ -35,11 +34,6 @@ const PAGES = {
     title: 'Missing Documents',
     subtitle: 'Required documents not yet archived, across all employees',
     component: MissingDocs,
-  },
-  pages: {
-    title: 'Pages Scanned',
-    subtitle: 'Exact page counts of all archived documents',
-    component: Pages,
   },
 }
 

@@ -13,15 +13,14 @@ async function readJson(res) {
   }
 }
 
-// Reads data by name: a JSON WebReport (CONFIG.wr) or a JSON document in OT (CONFIG.docs)
 export async function fetchWR(name, params = {}) {
-  // Local development only: removed completely from the production build
+  
   if (import.meta.env.DEV) {
     const { getMock } = await import('./devMocks')
     return getMock(name, params)
   }
 
-  // JSON document stored in OpenText (latest version)
+  
   const docId = CONFIG.docs[name]
   if (docId) {
     const qs = new URLSearchParams({ func: 'll', objId: String(docId), objAction: 'download', _: String(Date.now()) })
@@ -29,7 +28,7 @@ export async function fetchWR(name, params = {}) {
     return readJson(res)
   }
 
-  // JSON WebReport
+  
   const wrId = CONFIG.wr[name]
   if (!wrId) throw new Error('NOT_CONFIGURED')
 
@@ -38,13 +37,13 @@ export async function fetchWR(name, params = {}) {
     objId: String(wrId),
     objAction: 'RunReport',
     ...params,
-    _: String(Date.now()), // avoid browser cache
+    _: String(Date.now()), 
   })
   const res = await fetch(`${CS_BASE}?${qs}`, { credentials: 'same-origin' })
   return readJson(res)
 }
 
-// Link to open a node in Content Server
+
 export function nodeUrl(id, action = 'browse') {
   return `${CS_BASE}?func=ll&objId=${id}&objAction=${action}`
 }

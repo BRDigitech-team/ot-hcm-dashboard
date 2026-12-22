@@ -14,7 +14,7 @@ import {
 
 export default function EmployeeDetail({ route }) {
   const employeeId = route.param
-  const emp = useWR('employees')
+  const emp = useWR('employees', { inputlabel1: '1', inputlabel2: '100000', inputlabel3: '-' })
 
   const employee = useMemo(
     () =>

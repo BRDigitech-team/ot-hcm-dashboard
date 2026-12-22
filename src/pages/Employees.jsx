@@ -10,8 +10,7 @@ import { Card, ErrorState, Skeleton } from '../components/ui/Card'
 import ChecklistPreviewModal from '../components/employee/ChecklistPreviewModal'
 
 const PAGE_SIZE = 15
-const NO_SEARCH = '-' // sent when the search box is empty (the LiveReport needs a value for %3)
-
+const NO_SEARCH = '-'
 function barColor(pct) {
   if (pct === 100) return 'bg-success'
   if (pct >= 75) return 'bg-accent'
@@ -61,7 +60,7 @@ export default function Employees() {
   // search runs on the server, 400 ms after the user stops typing
   useEffect(() => {
     const id = setTimeout(() => {
-      setQuery(search.trim())
+    setQuery(search.replace(/['"\\;%]/g, '').trim())
       setPage(1)
     }, 400)
     return () => clearTimeout(id)

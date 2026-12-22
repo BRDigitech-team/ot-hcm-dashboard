@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 
-// Simple router using the URL hash: #/overview, #/employees, #/employee/4342
 function parse() {
   const hash = window.location.hash.replace(/^#\/?/, '')
   const [path, query = ''] = hash.split('?')
