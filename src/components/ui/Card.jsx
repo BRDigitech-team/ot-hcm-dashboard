@@ -1,4 +1,4 @@
-import { Sparkles, AlertTriangle, Plug } from 'lucide-react'
+import { AlertTriangle, Plug } from 'lucide-react'
 
 export function Card({ className = '', children }) {
   return <div className={`rounded-2xl border border-line bg-surface ${className}`}>{children}</div>
@@ -12,18 +12,6 @@ export function CardHeader({ title, subtitle, action }) {
         {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
       </div>
       {action}
-    </div>
-  )
-}
-
-export function ComingSoon({ title = 'Coming soon', note }) {
-  return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line p-10 text-center">
-      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-accent">
-        <Sparkles size={22} />
-      </div>
-      <div className="font-medium">{title}</div>
-      {note && <p className="max-w-sm text-sm text-muted">{note}</p>}
     </div>
   )
 }

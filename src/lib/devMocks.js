@@ -1,462 +1,211 @@
 
-
-const TYPES = [
-  "Employee Contract",
-  "Code of Conduct",
-  "Disclosure of relatives' form",
-  "Medical Check-up",
-  "Security Clearance Certificate",
-  "Employment Offer",
-  "Employment Approval Forms",
-  "GOSI report",
-  "Educational Qualifications",
-  "Training Cores",
-  "Clearance from all previous employers (Optional)",
-  "Interview Evaluation forms",
-  "CV",
-  "Bank IBAN number",
-  "Copy of Valid Saudi ID/Iqama",
-  "Copy of valid passport (for non-saudi)",
-  "Copy of valid driving license (for drivers)",
-  "Copy of Saudi Family Card (For Saudis the married)",
-  "Other Documents (optional)",
-  "Photographs (4x3)",
-  "Administrative decisions",
-  "Employee medical record",
-  "Employee Training record & performance evaluation"
+const FOLDERS = [
+  'Circulars',
+  'Complaints',
+  'Contracts & Agreements',
+  'Correspondence',
+  'Decisions',
+  'Incidents',
+  'Meeting Minutes',
+  'Policies & Procedures',
+  'Reports',
 ]
-
-const ROWS = [
-  ["200002", "A", 10, 2],
-  ["200002", "A", 1, 27],
-  ["200002", "A", 12, 5],
-  ["200002", "A", 8, 4],
-  ["200002", "A", 0, 8],
-  ["200002", "A", 7, 1],
-  ["200002", "A", 9, 21],
-  ["200002", "B", 17, 1],
-  ["200002", "B", 16, 1],
-  ["200002", "B", 14, 1],
-  ["200002", "B", 18, 3],
-  ["200002", "B", 19, 1],
-  ["200002", "C", 20, 91],
-  ["200002", "D", 21, 1],
-  ["200002", "E", 22, 14],
-  ["200003", "A", 1, 7],
-  ["200003", "A", 12, 2],
-  ["200003", "A", 8, 8],
-  ["200003", "A", 0, 8],
-  ["200003", "A", 7, 3],
-  ["200003", "A", 9, 33],
-  ["200003", "B", 13, 1],
-  ["200003", "B", 17, 1],
-  ["200003", "B", 15, 1],
-  ["200003", "B", 14, 1],
-  ["200003", "B", 18, 3],
-  ["200003", "B", 19, 1],
-  ["200003", "C", 20, 40],
-  ["200003", "D", 21, 2],
-  ["200003", "E", 22, 12],
-  ["200004", "A", 1, 13],
-  ["200004", "A", 12, 8],
-  ["200004", "A", 2, 2],
-  ["200004", "A", 8, 8],
-  ["200004", "A", 0, 8],
-  ["200004", "A", 6, 17],
-  ["200004", "A", 5, 2],
-  ["200004", "A", 7, 1],
-  ["200004", "A", 11, 2],
-  ["200004", "A", 3, 2],
-  ["200004", "A", 9, 39],
-  ["200004", "B", 13, 1],
-  ["200004", "B", 17, 1],
-  ["200004", "B", 18, 2],
-  ["200004", "C", 20, 75],
-  ["200004", "D", 21, 8],
-  ["200004", "E", 22, 28],
-  ["200005", "A", 10, 1],
-  ["200005", "A", 1, 13],
-  ["200005", "A", 12, 4],
-  ["200005", "A", 8, 3],
-  ["200005", "A", 0, 8],
-  ["200005", "A", 7, 3],
-  ["200005", "A", 11, 2],
-  ["200005", "A", 9, 36],
-  ["200005", "B", 17, 1],
-  ["200005", "B", 14, 3],
-  ["200005", "B", 18, 2],
-  ["200005", "B", 19, 1],
-  ["200005", "C", 20, 96],
-  ["200005", "D", 21, 10],
-  ["200005", "E", 22, 12],
-  ["200006", "A", 10, 4],
-  ["200006", "A", 1, 13],
-  ["200006", "A", 12, 3],
-  ["200006", "A", 8, 4],
-  ["200006", "A", 0, 12],
-  ["200006", "A", 6, 16],
-  ["200006", "A", 5, 4],
-  ["200006", "A", 7, 2],
-  ["200006", "A", 11, 9],
-  ["200006", "A", 3, 1],
-  ["200006", "A", 9, 64],
-  ["200006", "B", 17, 1],
-  ["200006", "B", 16, 1],
-  ["200006", "B", 14, 1],
-  ["200006", "B", 18, 1],
-  ["200006", "B", 19, 1],
-  ["200006", "C", 20, 57],
-  ["200006", "D", 21, 10],
-  ["200006", "E", 22, 43],
-  ["200008", "A", 10, 2],
-  ["200008", "A", 1, 12],
-  ["200008", "A", 12, 1],
-  ["200008", "A", 8, 1],
-  ["200008", "A", 0, 8],
-  ["200008", "A", 7, 2],
-  ["200008", "A", 9, 22],
-  ["200008", "B", 13, 1],
-  ["200008", "B", 14, 1],
-  ["200008", "B", 18, 2],
-  ["200008", "B", 19, 1],
-  ["200008", "C", 20, 63],
-  ["200008", "D", 21, 9],
-  ["200008", "E", 22, 9],
-  ["200009", "A", 1, 19],
-  ["200009", "A", 12, 5],
-  ["200009", "A", 8, 1],
-  ["200009", "A", 0, 21],
-  ["200009", "A", 6, 18],
-  ["200009", "A", 7, 1],
-  ["200009", "A", 11, 1],
-  ["200009", "A", 9, 17],
-  ["200009", "B", 13, 1],
-  ["200009", "B", 17, 2],
-  ["200009", "B", 14, 3],
-  ["200009", "B", 18, 1],
-  ["200009", "B", 19, 1],
-  ["200009", "C", 20, 56],
-  ["200009", "D", 21, 3],
-  ["200009", "E", 22, 2],
-  ["200010", "A", 10, 4],
-  ["200010", "A", 1, 12],
-  ["200010", "A", 12, 4],
-  ["200010", "A", 8, 5],
-  ["200010", "A", 0, 21],
-  ["200010", "A", 6, 8],
-  ["200010", "A", 5, 1],
-  ["200010", "A", 7, 2],
-  ["200010", "B", 17, 1],
-  ["200010", "B", 14, 1],
-  ["200010", "B", 18, 2],
-  ["200010", "B", 19, 1],
-  ["200010", "C", 20, 51],
-  ["200010", "D", 21, 4],
-  ["200010", "E", 22, 3],
-  ["200011", "A", 10, 5],
-  ["200011", "A", 1, 18],
-  ["200011", "A", 12, 6],
-  ["200011", "A", 8, 6],
-  ["200011", "A", 0, 22],
-  ["200011", "A", 6, 11],
-  ["200011", "A", 5, 1],
-  ["200011", "A", 7, 2],
-  ["200011", "A", 11, 1],
-  ["200011", "A", 9, 8],
-  ["200011", "B", 13, 1],
-  ["200011", "B", 17, 2],
-  ["200011", "B", 14, 1],
-  ["200011", "B", 18, 4],
-  ["200011", "B", 19, 1],
-  ["200011", "C", 20, 14],
-  ["200011", "D", 21, 17],
-  ["200011", "E", 22, 3],
-  ["200014", "A", 10, 4],
-  ["200014", "A", 1, 10],
-  ["200014", "A", 12, 3],
-  ["200014", "A", 2, 1],
-  ["200014", "A", 8, 25],
-  ["200014", "A", 0, 8],
-  ["200014", "A", 6, 13],
-  ["200014", "A", 5, 7],
-  ["200014", "A", 7, 3],
-  ["200014", "A", 11, 1],
-  ["200014", "A", 3, 5],
-  ["200014", "B", 13, 3],
-  ["200014", "B", 17, 1],
-  ["200014", "B", 14, 1],
-  ["200014", "C", 20, 4],
-  ["200014", "D", 21, 7],
-  ["200014", "E", 22, 1],
-  ["200015", "A", 10, 1],
-  ["200015", "A", 1, 10],
-  ["200015", "A", 12, 9],
-  ["200015", "A", 2, 1],
-  ["200015", "A", 8, 11],
-  ["200015", "A", 0, 8],
-  ["200015", "A", 6, 20],
-  ["200015", "A", 5, 5],
-  ["200015", "A", 7, 2],
-  ["200015", "A", 3, 15],
-  ["200015", "A", 9, 4],
-  ["200015", "B", 13, 1],
-  ["200015", "B", 17, 1],
-  ["200015", "B", 14, 3],
-  ["200015", "B", 19, 1],
-  ["200015", "C", 20, 3],
-  ["200032", "A", 10, 7],
-  ["200032", "A", 1, 10],
-  ["200032", "A", 12, 8],
-  ["200032", "A", 2, 1],
-  ["200032", "A", 8, 6],
-  ["200032", "A", 0, 9],
-  ["200032", "A", 6, 6],
-  ["200032", "A", 5, 9],
-  ["200032", "A", 7, 5],
-  ["200032", "A", 11, 3],
-  ["200032", "A", 3, 8],
-  ["200032", "A", 4, 4],
-  ["200032", "B", 13, 1],
-  ["200032", "B", 14, 2],
-  ["200032", "B", 19, 1],
-  ["200032", "C", 20, 12],
-  ["200032", "D", 21, 1],
-  ["200032", "E", 22, 2],
-  ["200038", "A", 10, 1],
-  ["200038", "A", 1, 21],
-  ["200038", "A", 12, 4],
-  ["200038", "A", 2, 1],
-  ["200038", "A", 8, 9],
-  ["200038", "A", 0, 7],
-  ["200038", "A", 5, 3],
-  ["200038", "A", 7, 4],
-  ["200038", "A", 11, 7],
-  ["200038", "A", 3, 2],
-  ["200038", "A", 9, 6],
-  ["200038", "B", 13, 1],
-  ["200038", "B", 17, 1],
-  ["200038", "B", 14, 1],
-  ["200038", "C", 20, 1],
-  ["200039", "A", 1, 7],
-  ["200039", "A", 12, 2],
-  ["200039", "A", 8, 5],
-  ["200039", "A", 0, 8],
-  ["200039", "A", 7, 1],
-  ["200039", "A", 9, 55],
-  ["200039", "B", 17, 1],
-  ["200039", "B", 14, 2],
-  ["200039", "B", 19, 1],
-  ["200039", "C", 20, 116],
-  ["200039", "D", 21, 8],
-  ["200039", "E", 22, 10],
-  ["200040", "A", 1, 12],
-  ["200040", "A", 12, 4],
-  ["200040", "A", 8, 14],
-  ["200040", "A", 0, 8],
-  ["200040", "A", 7, 2],
-  ["200040", "A", 9, 33],
-  ["200040", "B", 13, 1],
-  ["200040", "B", 17, 1],
-  ["200040", "B", 14, 2],
-  ["200040", "B", 18, 1],
-  ["200040", "B", 19, 1],
-  ["200040", "D", 21, 3],
-  ["200040", "E", 22, 14],
-]
-
-
-
-
 
 const pad = (n) => String(n).padStart(2, '0')
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const normalizeFileId = (value) => String(value ?? '').trim().toUpperCase()
 
-
-const EMP_IDS = [...new Set(ROWS.map((r) => r[0]))]
-
-
-
-
-
-const ARCHIVE_PLAN = [
-  ['2026-10-05', [0]],
-  ['2026-10-12', [1, 2]],
-  ['2026-10-20', [3]],
-  ['2026-11-02', [4, 5]],
-  ['2026-11-04', [6]],
-  ['2026-11-10', [7]],
-  ['2026-11-17', [8, 9, 10]],
-  ['2026-11-23', [11, 12]],
-  ['2026-11-24', [13, 14]],
-]
-const FOLLOW_UP_DATE = '2026-11-24'
-const FOLLOW_UP_PARTS = ['C', 'D', 'E']
-const FOLLOW_UP_EMPLOYEES = 8
-
-const baseDate = (index) => (ARCHIVE_PLAN.find(([, list]) => list.includes(index)) || ARCHIVE_PLAN[0])[0]
-
-const EMPLOYEES = EMP_IDS.map((employeeId, i) => ({
-  employeeId,
-  index: i,
-  folderId: 6924700 + i,
-  date: baseDate(i),
-}))
-const EMP = new Map(EMPLOYEES.map((e) => [e.employeeId, e]))
-
-
-const DOCUMENTS = ROWS.map(([employeeId, part, typeIndex, pages], i) => {
-  const e = EMP.get(employeeId)
-  const docType = TYPES[typeIndex]
-  return {
-    docId: 7000000 + i,
-    name: `${employeeId}_${docType}`,
-    employeeId,
-    employeeFolderId: e.folderId,
-    part: `Part ${part}`,
-    partFolderId: e.folderId * 10 + part.charCodeAt(0),
-    docType,
-    docTypeFolderId: 8000000 + i,
-    pages,
-    date: e.index < FOLLOW_UP_EMPLOYEES && FOLLOW_UP_PARTS.includes(part) ? FOLLOW_UP_DATE : e.date,
-    time: `${pad(9 + Math.floor((i % 40) / 6))}:${pad((i * 7) % 60)}`,
-  }
-})
-
-
-
-const MOCK_NAMES = [
-  'Ahmed Al-Qahtani', 'Faisal Al-Dossary', 'Nora Al-Shehri', 'Khalid Al-Otaibi', 'Sara Al-Harbi',
-  'Omar Al-Ghamdi', 'Reem Al-Mutairi', 'Yousef Al-Zahrani', 'Hind Al-Subaie', 'Turki Al-Anazi',
-  'Lama Al-Rashid', 'Majed Al-Shammari', 'Abdullah Al-Malki', 'Dana Al-Saud', '',
+// Sample DCC archive rows. File IDs follow the duplicate-report examples (G-1, G-2, TEST).
+const SEED = [
+  { docId: 2383706, fileId: '01-2025-3', folderName: 'Circulars', title: 'Test Title', subject: 'Test Subject', date: '2026-05-21', time: '09:14' },
+  { docId: 2383227, fileId: '01-2025-8', folderName: 'Complaints', title: 'Test for Title', subject: 'Test for Subject', date: '2026-05-12', time: '10:02' },
+  { docId: 2383774, fileId: '01-2025-7', folderName: 'Contracts & Agreements', title: 'Title Test', subject: 'Subject Title', date: '2026-05-15', time: '11:20' },
+  { docId: 2643643, fileId: '2024-IN-001', folderName: 'Contracts & Agreements', title: 'TEST Airport Expansion Phase 3 Approval', subject: 'Request for Approval', date: '2026-08-12', time: '13:05' },
+  { docId: 2373377, fileId: '01-2025-1', folderName: 'Correspondence', title: 'Demo Title', subject: 'Demo Subject', date: '2026-05-20', time: '08:41' },
+  { docId: 2383604, fileId: '1987654321', folderName: 'Correspondence', title: 'Direction from Ministry', subject: 'New Finance process', date: '2025-03-10', time: '14:18' },
+  { docId: 2380444, fileId: '321321321', folderName: 'Correspondence', title: 'Correspondence from Ministry', subject: 'Directions from Finance Ministry', date: '2020-02-10', time: '09:55' },
+  { docId: 2383475, fileId: '01-2025-2', folderName: 'Decisions', title: 'Demo Title', subject: 'Demo Subject', date: '2026-05-20', time: '15:33' },
+  { docId: 2382945, fileId: '321321321', folderName: 'Decisions', title: 'Decision on', subject: 'Directions from Finance Ministry', date: '2026-04-28', time: '12:10' },
+  { docId: 2793568, fileId: '999999', folderName: 'Decisions', title: 'TEST', subject: 'TEST', date: '2026-08-26', time: '16:44' },
+  { docId: 3369975, fileId: 'TEST', folderName: 'Decisions', title: 'TEST', subject: 'TEST', date: '2026-12-19', time: '10:27' },
+  { docId: 2383708, fileId: '03-2025-9', folderName: 'Incidents', title: 'Demo Title', subject: 'Demo Subject', date: '2026-05-22', time: '09:08' },
+  { docId: 2383772, fileId: '01-2025-4', folderName: 'Meeting Minutes', title: 'Test Title', subject: 'Test Subject', date: '2026-05-14', time: '11:51' },
+  { docId: 2811300, fileId: '11111', folderName: 'Meeting Minutes', title: '1a', subject: 'aa', date: '2026-09-07', time: '13:22' },
+  { docId: 2373201, fileId: '866467378', folderName: 'Meeting Minutes', title: 'Defence', subject: 'Defence', date: '2026-04-26', time: '08:19' },
+  { docId: 2383476, fileId: '03-2025-6', folderName: 'Policies & Procedures', title: 'TestTitle', subject: 'TestSubject', date: '2026-05-09', time: '10:36' },
+  { docId: 2383707, fileId: '02-2025-5', folderName: 'Reports', title: 'DemoTitle', subject: 'DemoSubject', date: '2026-05-17', time: '14:02' },
+  { docId: 2816375, fileId: '12345', folderName: 'Reports', title: '123456', subject: 'test', date: '2026-08-14', time: '15:47' },
+  { docId: 3401001, fileId: 'G-1', folderName: 'Circulars', title: 'G-1 circular', subject: 'Shared File ID', date: '2026-11-04', time: '09:12' },
+  { docId: 3401002, fileId: 'G-1', folderName: 'Complaints', title: 'G-1 complaint', subject: 'Shared File ID', date: '2026-11-18', time: '10:40' },
+  { docId: 3401003, fileId: 'G-1', folderName: 'Contracts & Agreements', title: 'G-1 contract', subject: 'Shared File ID', date: '2026-12-03', time: '11:05' },
+  { docId: 3401004, fileId: 'G-2', folderName: 'Circulars', title: 'G-2 circular', subject: 'Shared File ID', date: '2026-10-09', time: '08:55' },
+  { docId: 3401005, fileId: 'G-2', folderName: 'Correspondence', title: 'G-2 correspondence', subject: 'Shared File ID', date: '2026-12-11', time: '16:21' },
+  { docId: 3401006, fileId: 'test', folderName: 'Reports', title: 'Lowercase test ID', subject: 'Normalized with TEST', date: '2026-12-08', time: '12:48' },
+  { docId: 3401007, fileId: 'DEC-2026-01', folderName: 'Decisions', title: 'December decision', subject: 'Monthly archive', date: '2026-12-02', time: '09:30' },
+  { docId: 3401008, fileId: 'DEC-2026-02', folderName: 'Reports', title: 'December report', subject: 'Monthly archive', date: '2026-12-15', time: '14:16' },
+  { docId: 3401009, fileId: 'DEC-2026-03', folderName: 'Correspondence', title: 'December correspondence', subject: 'Monthly archive', date: '2026-12-22', time: '10:03' },
+  { docId: 3401010, fileId: 'DEC-2026-04', folderName: 'Meeting Minutes', title: 'December minutes', subject: 'Monthly archive', date: '2026-12-23', time: '11:11' },
 ]
 
-
-function employeesPage(params) {
-  const page = Math.max(1, Number(params.inputlabel1) || 1)
-  const size = Math.min(100, Number(params.inputlabel2) || 15)
-  const q = String(params.inputlabel3 || '-').trim()
-  const all = EMPLOYEES.map((e, i) => ({
-    folderId: e.folderId,
-    employeeId: e.employeeId,
-    name: MOCK_NAMES[i] || e.employeeId,
-    docs: DOCUMENTS.filter((d) => d.employeeId === e.employeeId).length,
-  }))
-    .filter((e) => q === '-' || e.employeeId.includes(q) || e.name.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => a.name.localeCompare(b.name) || a.folderId - b.folderId)
-  const rows = all.slice((page - 1) * size, page * size)
-  return {
-    items: [
-      ...rows.map((e) => ({ ...e, totalRows: all.length, grandTotalDocs: DOCUMENTS.length })),
-      null,
-    ],
-  }
-}
-function totals() {
-  return { totalEmployees: EMPLOYEES.length, totalDocuments: DOCUMENTS.length }
-}
-
-function employees() {
-  return {
-    items: [
-      ...EMPLOYEES.map((e) => ({
-        folderId: e.folderId,
-        employeeId: e.employeeId,
-        docs: DOCUMENTS.filter((d) => d.employeeId === e.employeeId).length,
-      })),
-      null,
-    ],
-  }
-}
-
-function folderDetails(params) {
-  const e = EMPLOYEES.find((x) => String(x.folderId) === String(params.inputlabel1))
-  if (!e) return { items: [null] }
-  const docs = DOCUMENTS.filter((d) => d.employeeId === e.employeeId)
-
-  const rows = [{ folderId: e.folderId, parentId: 6924689, name: e.employeeId, level: 0, directDocs: 0, totalDocs: docs.length }]
-  const parts = [...new Set(docs.map((d) => d.part))].sort()
-  parts.forEach((p) => {
-    const partDocs = docs.filter((d) => d.part === p)
-    rows.push({
-      folderId: partDocs[0].partFolderId,
-      parentId: e.folderId,
-      name: p,
-      level: 1,
-      directDocs: 0,
-      totalDocs: partDocs.length,
-    })
-    partDocs.forEach((d) =>
-      rows.push({
-        folderId: d.docTypeFolderId,
-        parentId: d.partFolderId,
-        name: d.docType,
-        level: 2,
-        directDocs: 1,
-        totalDocs: 1,
+function generatedDocs() {
+  const out = []
+  let n = 0
+  for (let year = 2025; year <= 2026; year++) {
+    for (let month = 1; month <= 12; month++) {
+      if (year === 2026 && month === 12) continue
+      const days = [3, 8, 14, 19, 25]
+      days.forEach((day, i) => {
+        const folderName = FOLDERS[(n + i) % FOLDERS.length]
+        const fileId = `DCC-${year}-${pad(month)}-${pad(day)}`
+        const date = `${year}-${pad(month)}-${pad(day)}`
+        out.push({
+          docId: 3500000 + n,
+          fileId,
+          folderName,
+          title: `${folderName} ${fileId}`,
+          subject: 'Archived DCC document',
+          date,
+          time: `${pad(9 + (n % 7))}:${pad((n * 7) % 60)}`,
+        })
+        n += 1
       })
-    )
+    }
+  }
+  return out
+}
+
+const DOCUMENTS = [...SEED, ...generatedDocs()].map((d) => ({
+  ...d,
+  name: `${d.fileId}_${d.folderName.replace(/[^A-Za-z0-9]+/g, '_')}_${d.date.slice(8, 10)}-${d.date.slice(5, 7)}-${d.date.slice(0, 4)}`,
+  fileIdNorm: normalizeFileId(d.fileId),
+}))
+
+function withFileId(docs) {
+  return docs.filter((d) => d.fileIdNorm)
+}
+
+function thisMonthPrefix() {
+  const t = new Date()
+  return `${t.getFullYear()}-${pad(t.getMonth() + 1)}`
+}
+
+function uniqueIds(docs) {
+  return new Set(docs.map((d) => d.fileIdNorm)).size
+}
+
+function totalDocuments() {
+  const total = withFileId(DOCUMENTS).length
+  return {
+    totalDocuments: total,
+    items: [{ totalDocuments: total }, null],
+  }
+}
+
+function monthlyDocuments() {
+  const prefix = thisMonthPrefix()
+  const monthly = withFileId(DOCUMENTS).filter((d) => d.date.startsWith(prefix)).length
+  return {
+    monthlyDocuments: monthly,
+    items: [{ monthlyDocuments: monthly }, null],
+  }
+}
+
+function duplicateDetection() {
+  const docs = withFileId(DOCUMENTS)
+  const prefix = thisMonthPrefix()
+  const groups = new Map()
+
+  docs.forEach((d) => {
+    const g = groups.get(d.fileIdNorm) || { fileId: d.fileIdNorm, folders: new Set(), docs: [] }
+    g.folders.add(d.folderName)
+    g.docs.push(d)
+    groups.set(d.fileIdNorm, g)
   })
-  return { items: [...rows, null] }
-}
 
-function allDocTypes() {
+  const totalUniqueFileIds = groups.size
+  const thisMonthUniqueFileIds = uniqueIds(docs.filter((d) => d.date.startsWith(prefix)))
+
+  const rows = [...groups.values()]
+    .sort((a, b) => b.folders.size - a.folders.size || a.fileId.localeCompare(b.fileId))
+    .map((g) => {
+      const folderNames = [...g.folders].sort()
+      return {
+        fileId: g.fileId,
+        totalFolders: folderNames.length,
+        folderNames: folderNames.join(', '),
+        folders: folderNames,
+        status: folderNames.length > 1 ? 'Duplicate' : 'Unique',
+        totalUniqueFileIds,
+        thisMonthUniqueFileIds,
+      }
+    })
+
   return {
-    items: [
-      ...DOCUMENTS.map((d) => ({
-        employeeId: d.employeeId,
-        employeeFolderId: d.employeeFolderId,
-        part: d.part,
-        docType: d.docType,
-        docTypeFolderId: d.docTypeFolderId,
-        docs: 1,
-      })),
-      
-      { employeeId: '01 - HCM Employee Archiving Search Form', employeeFolderId: 1, part: '', docType: '', docTypeFolderId: 0, docs: 0 },
-      null,
-    ],
+    totalUniqueFileIds,
+    thisMonthUniqueFileIds,
+    items: [...rows, null],
   }
 }
 
-function calendar(params) {
-  const prefix = `${params.inputlabel1}-${pad(Number(params.inputlabel2))}`
-  return {
-    items: [
-      ...DOCUMENTS.filter((d) => d.date.startsWith(prefix)).map((d) => ({
-        docId: d.docId,
-        name: d.name,
-        date: d.date,
-        time: d.time,
-        employeeId: d.employeeId,
-        employeeFolderId: d.employeeFolderId,
-        part: d.part,
-        docType: d.docType,
-        docTypeFolderId: d.docTypeFolderId,
-      })),
-      null,
-    ],
-  }
-}
-
-function trend() {
+function archivingTrend() {
   const byDay = new Map()
-  DOCUMENTS.forEach((d) => {
-    const v = byDay.get(d.date) || { docs: 0, employees: new Set() }
+  withFileId(DOCUMENTS).forEach((d) => {
+    const v = byDay.get(d.date) || { docs: 0, fileIds: new Set() }
     v.docs += 1
-    v.employees.add(d.employeeId)
+    v.fileIds.add(d.fileIdNorm)
     byDay.set(d.date, v)
   })
+
   return {
     items: [
       ...[...byDay.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
-        .map(([date, v]) => ({ date, docs: v.docs, employees: v.employees.size })),
+        .map(([date, v]) => ({
+          date,
+          DocumentCount: v.docs,
+          UniqueFileIdCount: v.fileIds.size,
+        })),
       null,
     ],
   }
 }
 
+function archivedDocuments(params) {
+  const selected = String(params.SelectedDate || params.inputlabel1 || ymd(new Date()))
+  const page = Math.max(1, Number(params.PageNumber || params.inputlabel2) || 1)
+  const size = Math.min(100, Number(params.PageSize || params.inputlabel3) || 15)
+  const all = withFileId(DOCUMENTS)
+    .filter((d) => d.date === selected)
+    .sort((a, b) => a.time.localeCompare(b.time) || a.docId - b.docId)
+  const rows = all.slice((page - 1) * size, page * size)
 
-const mocks = { totals, employees, employeesPage, folderDetails, allDocTypes, calendar, trend }
+  return {
+    items: [
+      ...rows.map((d) => ({
+        docId: d.docId,
+        name: d.name,
+        fileId: d.fileId,
+        folderName: d.folderName,
+        date: d.date,
+        time: d.time,
+        title: d.title,
+        subject: d.subject,
+        totalRows: all.length,
+        pageNumber: page,
+        pageSize: size,
+      })),
+      null,
+    ],
+  }
+}
+
+const mocks = {
+  totalDocuments,
+  monthlyDocuments,
+  duplicateDetection,
+  archivingTrend,
+  archivedDocuments,
+}
 
 export function getMock(name, params = {}) {
   const fn = mocks[name]

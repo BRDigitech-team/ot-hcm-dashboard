@@ -5,6 +5,4 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), viteSingleFile()],
-  // lets us embed the Word checklist template inside the build
-  assetsInclude: ['**/*.docx'],
 })

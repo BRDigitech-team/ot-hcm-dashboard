@@ -11,7 +11,7 @@ export default function Topbar({ title, subtitle }) {
     e.preventDefault()
     const value = search.trim()
     if (value) {
-      navigate(`/employee/${encodeURIComponent(value)}`)
+      navigate(`/fileids/${encodeURIComponent(value)}`)
       setSearch('')
     }
   }
@@ -32,7 +32,7 @@ export default function Topbar({ title, subtitle }) {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search employee ID…"
+            placeholder="Search File ID…"
             className="h-10 w-64 rounded-xl border border-line bg-surface pl-9 pr-3 text-sm outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20"
           />
         </form>

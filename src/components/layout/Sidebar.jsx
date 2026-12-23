@@ -1,8 +1,7 @@
 import {
   LayoutDashboard,
-  Users,
+  Hash,
   CalendarDays,
-  FileWarning,
   Archive,
   PanelLeftClose,
   PanelLeftOpen,
@@ -11,11 +10,10 @@ import {
 } from 'lucide-react'
 import { navigate } from '../../lib/useHashRoute'
 
-export const NAV = [
+const NAV = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'employees', label: 'Employees', icon: Users },
+  { key: 'fileids', label: 'File IDs', icon: Hash },
   { key: 'calendar', label: 'Calendar', icon: CalendarDays },
-  { key: 'missing', label: 'Missing Docs', icon: FileWarning },
 ]
 export default function Sidebar({ active, collapsed, onToggleCollapse, theme, onToggleTheme }) {
   return (
@@ -37,8 +35,8 @@ export default function Sidebar({ active, collapsed, onToggleCollapse, theme, on
             </div>
             {!collapsed && (
               <div className="leading-tight">
-                <div className="text-sm font-semibold">HCM Archive</div>
-                <div className="text-[11px] text-muted">Digitization</div>
+                <div className="text-sm font-semibold">DCC Archive</div>
+                <div className="text-[11px] text-muted">Document Control</div>
               </div>
             )}
           </div>
@@ -76,7 +74,7 @@ export default function Sidebar({ active, collapsed, onToggleCollapse, theme, on
           {NAV.map((item) => {
             const Icon = item.icon
             const label = item.label
-            const isActive = active === item.key || (item.key === 'employees' && active === 'employee')
+            const isActive = active === item.key
             return (
               <button
                 key={item.key}

@@ -4,19 +4,18 @@ import {
   ChevronRight,
   CalendarDays,
   FileText,
-  Users,
-  Search,
-  X,
-  User,
-  ListChecks,
+  Hash,
   Inbox,
 } from 'lucide-react'
 import { useWR } from '../lib/useWR'
 import { WEEKDAYS, ymd, todayYMD, isWeekend, monthGrid } from '../lib/calendar'
-import { num, plural, formatDate, monthYear, partLabel, partLetter } from '../lib/format'
+import { normalizeTrend } from '../lib/trend'
+import { reportRows } from '../lib/reports'
+import { num, plural, formatDate, monthYear } from '../lib/format'
 import { Card, ErrorState, Skeleton } from '../components/ui/Card'
 import KpiCard from '../components/ui/KpiCard'
-import { EmployeeChecklistModal } from '../components/employee/EmployeeChecklist'
+
+const PAGE_SIZE = 15
 
 // Heatmap background for a day cell: stronger accent = more documents
 function heat(ratio) {
@@ -24,78 +23,66 @@ function heat(ratio) {
   return `color-mix(in srgb, var(--accent) ${pct}%, transparent)`
 }
 
-const selectCls =
-  'h-9 rounded-xl border border-line bg-bg px-3 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
-
 export default function Calendar() {
   const now = new Date()
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() + 1 })
   const [selected, setSelected] = useState(todayYMD())
-  const [partFilter, setPartFilter] = useState('all')
-  const [typeFilter, setTypeFilter] = useState('all')
-  const [empSearch, setEmpSearch] = useState('')
-  const [modalEmployee, setModalEmployee] = useState(null)
+  const [page, setPage] = useState(1)
 
-  const cal = useWR('calendar', { inputlabel1: String(ym.y), inputlabel2: String(ym.m) })
+  const trend = useWR('archivingTrend')
+  const agendaRes = useWR('archivedDocuments', {
+    SelectedDate: selected,
+    PageNumber: String(page),
+    PageSize: String(PAGE_SIZE),
+  })
 
   /* ---------- data ---------- */
-  const allDocs = useMemo(
-    () =>
-      (cal.data?.items || []).filter(Boolean).map((d) => ({
-        ...d,
-        employeeId: String(d.employeeId),
-        part: String(d.part),
-        docType: String(d.docType),
-      })),
-    [cal.data]
-  )
+  const trendMap = useMemo(() => normalizeTrend(trend.data?.items), [trend.data])
 
-  const partOptions = useMemo(() => [...new Set(allDocs.map((d) => d.part))].sort(), [allDocs])
-  const typeOptions = useMemo(() => [...new Set(allDocs.map((d) => d.docType))].sort(), [allDocs])
-
-  const docs = useMemo(() => {
-    const q = empSearch.trim()
-    return allDocs.filter(
-      (d) =>
-        (partFilter === 'all' || d.part === partFilter) &&
-        (typeFilter === 'all' || d.docType === typeFilter) &&
-        (!q || d.employeeId.includes(q))
-    )
-  }, [allDocs, partFilter, typeFilter, empSearch])
-
-  const byDay = useMemo(() => {
-    const map = new Map()
-    docs.forEach((d) => {
-      if (!map.has(d.date)) map.set(d.date, [])
-      map.get(d.date).push(d)
+  const monthPrefix = `${ym.y}-${String(ym.m).padStart(2, '0')}`
+  const monthDocs = useMemo(() => {
+    let docs = 0
+    let days = 0
+    trendMap.forEach((v, date) => {
+      if (date.startsWith(monthPrefix) && v.docs > 0) {
+        docs += v.docs
+        days += 1
+      }
     })
-    return map
-  }, [docs])
+    return { docs, days }
+  }, [trendMap, monthPrefix])
 
-  const maxDay = Math.max(1, ...[...byDay.values()].map((a) => a.length))
+  const maxDay = Math.max(
+    1,
+    ...[...trendMap.entries()].filter(([date]) => date.startsWith(monthPrefix)).map(([, v]) => v.docs)
+  )
   const cells = monthGrid(ym.y, ym.m)
   const today = todayYMD()
+  const selectedCount = trendMap.get(selected)?.docs || 0
 
-  const selectedDocs = byDay.get(selected) || []
-  const employeesThisMonth = new Set(docs.map((d) => d.employeeId)).size
+  const agenda = useMemo(
+    () =>
+      reportRows(agendaRes.data).map((d) => ({
+        docId: d.docId || d.DocId || d.DataID,
+        name: String(d.name || d.Name || d.DocumentName || ''),
+        fileId: String(d.fileId || d.FileID || d.FileId || ''),
+        folderName: String(d.folderName || d.FolderName || d.folder || ''),
+        date: String(d.date || d.Date || selected),
+        time: String(d.time || d.Time || ''),
+        title: String(d.title || d.Title || ''),
+        totalRows: Number(d.totalRows || d.TotalRows) || 0,
+      })),
+    [agendaRes.data, selected]
+  )
+  const totalRows = agenda[0]?.totalRows || selectedCount
+  const pages = Math.max(1, Math.ceil(totalRows / PAGE_SIZE))
+  const current = Math.min(page, pages)
 
   // tile wording: the month shown, and the period it covers (up to today for the current month)
   const monthName = monthYear(ym.y, ym.m)
   const isCurrentMonth = ym.y === now.getFullYear() && ym.m === now.getMonth() + 1
   const lastDay = isCurrentMonth ? now.getDate() : new Date(ym.y, ym.m, 0).getDate()
   const period = isCurrentMonth ? `1 – ${lastDay} ${monthName} (till date)` : `1 – ${lastDay} ${monthName}`
-
-  // one card per employee archived on the selected day, most documents first
-  const agenda = useMemo(() => {
-    const map = new Map()
-    selectedDocs.forEach((d) => {
-      if (!map.has(d.employeeId)) {
-        map.set(d.employeeId, { employeeId: d.employeeId, folderId: d.employeeFolderId, docs: [] })
-      }
-      map.get(d.employeeId).docs.push(d)
-    })
-    return [...map.values()].sort((a, b) => b.docs.length - a.docs.length)
-  }, [selectedDocs])
 
   /* ---------- navigation ---------- */
   const goMonth = (delta) => {
@@ -111,19 +98,19 @@ export default function Calendar() {
     }
     setYm({ y, m })
     setSelected(ymd(y, m, 1))
+    setPage(1)
   }
 
   const goToday = () => {
     const d = new Date()
     setYm({ y: d.getFullYear(), m: d.getMonth() + 1 })
     setSelected(todayYMD())
+    setPage(1)
   }
 
-  const hasFilters = partFilter !== 'all' || typeFilter !== 'all' || empSearch.trim()
-  const clearFilters = () => {
-    setPartFilter('all')
-    setTypeFilter('all')
-    setEmpSearch('')
+  const selectDay = (date) => {
+    setSelected(date)
+    setPage(1)
   }
 
   return (
@@ -134,71 +121,20 @@ export default function Calendar() {
           highlight
           icon={FileText}
           label={`Documents archived in ${monthName}`}
-          value={docs.length}
-          hint={hasFilters ? 'Only documents matching the filters below' : 'Documents digitized in OpenText this month'}
+          value={trend.error ? '—' : monthDocs.docs}
+          hint="Date-wise counts from the archiving trend report"
           asOf={period}
-          loading={cal.loading}
+          loading={trend.loading}
         />
         <KpiCard
-          icon={Users}
-          label={`Employee files archived in ${monthName}`}
-          value={employeesThisMonth}
-          hint={
-            hasFilters
-              ? 'Only employee files matching the filters below'
-              : 'Employee files with at least one document digitized this month'
-          }
+          icon={Hash}
+          label={`Days with archived documents in ${monthName}`}
+          value={trend.error ? '—' : monthDocs.days}
+          hint="Days in this month that have at least one archived document"
           asOf={period}
-          loading={cal.loading}
+          loading={trend.loading}
         />
       </div>
-
-      {/* ---------- Filters ---------- */}
-      <Card className="flex flex-wrap items-center gap-2 p-3">
-        <select value={partFilter} onChange={(e) => setPartFilter(e.target.value)} className={selectCls}>
-          <option value="all">All parts</option>
-          {partOptions.map((p) => (
-            <option key={p} value={p}>
-              {partLabel(p)}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-          className={`${selectCls} max-w-xs`}
-        >
-          <option value="all">All document types</option>
-          {typeOptions.map((x) => (
-            <option key={x} value={x}>
-              {x}
-            </option>
-          ))}
-        </select>
-
-        <div className="relative">
-          <Search
-            size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-          />
-          <input
-            value={empSearch}
-            onChange={(e) => setEmpSearch(e.target.value)}
-            placeholder="Employee ID…"
-            className={`${selectCls} w-44 pl-9`}
-          />
-        </div>
-
-        {hasFilters && (
-          <button
-            onClick={clearFilters}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg"
-          >
-            <X size={14} /> Clear
-          </button>
-        )}
-      </Card>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         {/* ---------- Calendar grid ---------- */}
@@ -230,8 +166,8 @@ export default function Calendar() {
             </button>
           </div>
 
-          {cal.error ? (
-            <ErrorState error={cal.error} />
+          {trend.error ? (
+            <ErrorState error={trend.error} />
           ) : (
             <>
               <div className="mb-2 grid grid-cols-7 gap-2">
@@ -251,9 +187,9 @@ export default function Calendar() {
                 {cells.map((c, i) => {
                   if (!c) return <div key={`e${i}`} className="h-20" />
 
-                  if (cal.loading) return <Skeleton key={c.date} className="h-20" />
+                  if (trend.loading) return <Skeleton key={c.date} className="h-20" />
 
-                  const count = byDay.get(c.date)?.length || 0
+                  const count = trendMap.get(c.date)?.docs || 0
                   const ratio = count / maxDay
                   const strong = ratio > 0.55
                   const isSel = c.date === selected
@@ -263,7 +199,7 @@ export default function Calendar() {
                   return (
                     <button
                       key={c.date}
-                      onClick={() => setSelected(c.date)}
+                      onClick={() => selectDay(c.date)}
                       style={count ? { background: heat(ratio) } : undefined}
                       className={`relative flex h-20 flex-col rounded-xl border p-2 text-left transition hover:-translate-y-0.5 ${
                         isSel ? 'border-accent ring-2 ring-accent/40' : 'border-line hover:border-accent/50'
@@ -316,16 +252,15 @@ export default function Calendar() {
                 {formatDate(selected, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
               </div>
               <div className="text-xs text-muted">
-                {cal.loading
-                  ? 'Loading…'
-                  : `${plural(selectedDocs.length, 'doc')} · ${plural(agenda.length, 'employee')}`}
+                {agendaRes.loading ? 'Loading…' : plural(totalRows, 'doc')}
               </div>
             </div>
           </div>
 
-          {/* many employees on one day: the list scrolls inside the card */}
           <div className="-mr-2 flex-1 space-y-3 overflow-y-auto pr-2">
-            {cal.loading ? (
+            {agendaRes.error ? (
+              <ErrorState error={agendaRes.error} />
+            ) : agendaRes.loading ? (
               [0, 1, 2].map((i) => <Skeleton key={i} className="h-20" />)
             ) : agenda.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-10 text-center text-sm text-muted">
@@ -335,53 +270,46 @@ export default function Calendar() {
                 No documents archived on this day.
               </div>
             ) : (
-              agenda.map((g) => (
-                <AgendaEmployee
-                  key={g.employeeId}
-                  group={g}
-                  onOpen={() => setModalEmployee({ employeeId: g.employeeId, folderId: g.folderId })}
-                />
+              agenda.map((d) => (
+                <div key={d.docId} className="rounded-xl border border-line bg-bg/40 p-3">
+                  <div className="truncate font-medium">{d.name || d.title || `Document ${d.docId}`}</div>
+                  <div className="mt-1 text-xs text-muted">
+                    {d.fileId ? `File ID ${d.fileId}` : 'No File ID'}
+                    {d.folderName ? ` · ${d.folderName}` : ''}
+                    {d.time ? ` · ${d.time}` : ''}
+                  </div>
+                </div>
               ))
             )}
           </div>
+
+          {!agendaRes.error && totalRows > PAGE_SIZE && (
+            <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
+              <span>
+                Page {num(current)} / {num(pages)}
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => setPage(current - 1)}
+                  disabled={current === 1 || agendaRes.loading}
+                  title="Previous page"
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-line transition-colors hover:bg-surface-2 disabled:opacity-40"
+                >
+                  <ChevronLeft size={15} />
+                </button>
+                <button
+                  onClick={() => setPage(current + 1)}
+                  disabled={current === pages || agendaRes.loading}
+                  title="Next page"
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-line transition-colors hover:bg-surface-2 disabled:opacity-40"
+                >
+                  <ChevronRight size={15} />
+                </button>
+              </div>
+            </div>
+          )}
         </Card>
       </div>
-
-      <EmployeeChecklistModal employee={modalEmployee} onClose={() => setModalEmployee(null)} />
-    </div>
-  )
-}
-
-/* ---------- one employee in the day agenda ---------- */
-function AgendaEmployee({ group, onOpen }) {
-  const parts = [...new Set(group.docs.map((d) => partLetter(d.part)))].sort()
-
-  return (
-    <div className="rounded-xl border border-line bg-bg/40 p-3">
-      <div className="flex items-center gap-3">
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
-          <User size={16} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-medium">{group.employeeId}</div>
-          <div className="text-xs text-muted">{plural(group.docs.length, 'document')} archived</div>
-        </div>
-        <div className="flex gap-1">
-          {parts.map((p) => (
-            <span key={p} className="rounded-md bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-muted">
-              {p}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <button
-        onClick={onOpen}
-        className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium transition-colors hover:border-accent/60 hover:bg-accent-soft hover:text-accent"
-      >
-        <ListChecks size={14} />
-        View checklist
-      </button>
     </div>
   )
 }

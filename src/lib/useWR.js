@@ -30,7 +30,7 @@ export function useIsFetching() {
 }
 
 
-const REFRESH_EVENT = 'hcm:refresh'
+const REFRESH_EVENT = 'dcc:refresh'
 
 export function refreshAll() {
   window.dispatchEvent(new Event(REFRESH_EVENT))

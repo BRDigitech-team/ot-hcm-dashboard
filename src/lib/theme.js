@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-const KEY = 'hcm-dashboard-theme'
+const KEY = 'dcc-dashboard-theme'
 
 function getInitial() {
   try {

@@ -10,11 +10,25 @@ function startOfToday() {
   return t
 }
 
-// WebReport rows -> Map('2026-06-08' => { docs, employees })
+function trendDate(row) {
+  return String(row.date || row.Date || row.ArchiveDate || '').slice(0, 10)
+}
+
+function trendDocs(row) {
+  return Number(row.DocumentCount ?? row.documentCount ?? row.docs) || 0
+}
+
+function trendFileIds(row) {
+  return Number(row.UniqueFileIdCount ?? row.uniqueFileIdCount ?? row.fileIds) || 0
+}
+
+// WebReport rows -> Map('2026-06-08' => { docs, fileIds })
 export function normalizeTrend(items) {
   const map = new Map()
   ;(items || []).filter(Boolean).forEach((r) => {
-    map.set(String(r.date), { docs: Number(r.docs) || 0, employees: Number(r.employees) || 0 })
+    const date = trendDate(r)
+    if (!date) return
+    map.set(date, { docs: trendDocs(r), fileIds: trendFileIds(r) })
   })
   return map
 }
@@ -27,12 +41,12 @@ export function dailySeries(map, days = 30) {
     const d = new Date(today)
     d.setDate(today.getDate() - i)
     const v = map.get(fmt(d))
-    out.push({ key: fmt(d), date: d, docs: v?.docs || 0, employees: v?.employees || 0 })
+    out.push({ key: fmt(d), date: d, docs: v?.docs || 0, fileIds: v?.fileIds || 0 })
   }
   return out
 }
 
-// Last N weeks (weeks start on Sunday)
+// Last N weeks (weeks start on Sunday). Document counts can be summed; unique File IDs cannot.
 export function weeklySeries(map, weeks = 26) {
   const today = startOfToday()
   const thisSunday = new Date(today)
@@ -65,6 +79,21 @@ export function monthlySeries(map, months = 12) {
       if (k.startsWith(prefix)) docs += v.docs
     })
     out.push({ key: prefix, date: d, docs })
+  }
+  return out
+}
+
+// Last N calendar years
+export function yearlySeries(map, years = 5) {
+  const t = new Date()
+  const out = []
+  for (let i = years - 1; i >= 0; i--) {
+    const year = t.getFullYear() - i
+    let docs = 0
+    map.forEach((v, k) => {
+      if (k.startsWith(String(year))) docs += v.docs
+    })
+    out.push({ key: String(year), date: new Date(year, 0, 1), docs })
   }
   return out
 }

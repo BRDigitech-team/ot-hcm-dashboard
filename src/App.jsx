@@ -2,38 +2,26 @@ import { useState } from 'react'
 import Sidebar from './components/layout/Sidebar'
 import Topbar from './components/layout/Topbar'
 import Overview from './pages/Overview'
-import Employees from './pages/Employees'
-import EmployeeDetail from './pages/EmployeeDetail'
+import FileIds from './pages/FileIds'
 import Calendar from './pages/Calendar'
-import MissingDocs from './pages/MissingDocs'
 import { useHashRoute } from './lib/useHashRoute'
 import { useTheme } from './lib/theme'
 
 const PAGES = {
   overview: {
     title: 'Overview',
-    subtitle: 'HCM document digitization at a glance',
+    subtitle: 'DCC document archiving at a glance',
     component: Overview,
   },
-  employees: {
-    title: 'Employees',
-    subtitle: 'All archived employee files',
-    component: Employees,
-  },
-  employee: {
-    title: 'Employee',
-    subtitle: 'Document checklist',
-    component: EmployeeDetail,
+  fileids: {
+    title: 'File ID Mapping',
+    subtitle: 'Where each File ID appears in the DCC folder structure',
+    component: FileIds,
   },
   calendar: {
     title: 'Archive Calendar',
     subtitle: 'Documents archived per day',
     component: Calendar,
-  },
-  missing: {
-    title: 'Missing Documents',
-    subtitle: 'Required documents not yet archived, across all employees',
-    component: MissingDocs,
   },
 }
 
@@ -44,7 +32,7 @@ export default function App() {
 
   const page = PAGES[route.page] ? route.page : 'overview'
   const meta = PAGES[page]
-  const title = page === 'employee' && route.param ? `Employee ${route.param}` : meta.title
+  const title = page === 'fileids' && route.param ? `File ID ${route.param}` : meta.title
   const PageComponent = meta.component
 
   return (

@@ -8,11 +8,6 @@ export function num(value) {
   return Number.isFinite(v) ? v.toLocaleString(LOCALE) : String(value ?? '')
 }
 
-// one decimal place: 4.25 -> "4.3"
-export function dec(value) {
-  return (Number(value) || 0).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-}
-
 // 59 -> "59%"
 export function pct(value) {
   return `${Math.round(Number(value) || 0)}%`
@@ -42,16 +37,4 @@ export function formatDate(value, opts) {
 // (2026, 11) -> "November 2026"
 export function monthYear(year, month) {
   return formatDate(new Date(year, month - 1, 1), { month: 'long', year: 'numeric' })
-}
-
-// "A", "Part A", "PART (A)" -> "A"
-export function partLetter(value) {
-  const m = String(value ?? '').match(/([A-E])\s*\)?\s*$/i)
-  return m ? m[1].toUpperCase() : String(value ?? '')
-}
-
-// "A", "Part A", "PART (A)" -> "Part A"
-export function partLabel(value) {
-  const m = String(value ?? '').match(/([A-E])\s*\)?\s*$/i)
-  return m ? `Part ${m[1].toUpperCase()}` : String(value ?? '')
 }

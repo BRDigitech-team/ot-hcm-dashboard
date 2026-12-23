@@ -4,17 +4,14 @@ const cfg = window.OT_CONFIG || {}
 export const CONFIG = {
 
   wr: {
-    totals: cfg.totalsWR,
-    employees: cfg.employeesWR,
-    employeesPage: cfg.employeesPageWR,
-    folderDetails: cfg.folderDetailsWR,
-    calendar: cfg.calendarWR,
-    allDocTypes: cfg.missingWR,
-    trend: cfg.trendWR,
+    totalDocuments: cfg.totalDocumentsWR,
+    monthlyDocuments: cfg.monthlyDocumentsWR,
+    duplicateDetection: cfg.duplicateDetectionWR,
+    archivingTrend: cfg.archivingTrendWR,
+    archivedDocuments: cfg.archivedDocumentsWR,
   },
 
-  docs: {},
-  hcmRootId: cfg.hcmRootId,
+  dccRootId: cfg.dccRootId,
 }
 
 
